@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>京东风格电子商务商城 · 在线交互演示版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #334155;
+    }
+    .jd-accent { background-color: #e4393c; color: #ffffff; }
+    .jd-accent-text { color: #e4393c; }
+    .jd-accent-border { border-color: #e4393c; }
+    .wx-green { background-color: #07c160; color: #ffffff; }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -24; }
+    }
+    .route-line {
+      stroke-dasharray: 6 6;
+      animation: dashMove 1.1s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+    <div class="flex items-center justify-between text-xs text-slate-500">
+      <a href="./index.html" class="hover:text-slate-900 underline">← 返回演示导航页</a>
+      <a href="./tictactoe-demo.html" class="hover:text-blue-600 underline">前往井字棋游戏演示 →</a>
+    </div>
+    <!-- 顶部品牌栏与主导航 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg jd-accent flex items-center justify-center font-bold text-base shrink-0">京</div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold leading-tight truncate">京东风格电子商务商城（教学交互演示版）</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Java Spring Boot + Uni-APP 全功能闭环原型 · 免安装直接体验</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">6 大核心模块已就绪</span>
+        </div>
+      </div>
+
+      <!-- 5大主功能标签页 -->
+      <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pt-2 border-t border-[var(--border)] text-xs sm:text-sm">
+        <button data-tab="mall" class="tab-btn px-3.5 py-2 rounded-lg font-medium transition cursor-pointer">
+          1. 商品与商铺浏览
+        </button>
+        <button data-tab="cart" class="tab-btn px-3.5 py-2 rounded-lg font-medium transition cursor-pointer flex items-center gap-1.5">
+          <span>2. 购物车归集</span>
+          <span id="cartBadge" class="px-1.5 py-0.5 rounded-full text-xs jd-accent font-semibold">2</span>
+        </button>
+        <button data-tab="orders" class="tab-btn px-3.5 py-2 rounded-lg font-medium transition cursor-pointer flex items-center gap-1.5">
+          <span>3. 订单 / 微信支付 / 快递派单</span>
+          <span id="orderBadge" class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold">1</span>
+        </button>
+        <button data-tab="map" class="tab-btn px-3.5 py-2 rounded-lg font-medium transition cursor-pointer">
+          4. 分布式店铺与地图导航
+        </button>
+        <button data-tab="ai" class="tab-btn px-3.5 py-2 rounded-lg font-medium transition cursor-pointer">
+          5. 图文语音智能问答
+        </button>
+      </nav>
+    </header>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs sm:text-sm font-medium shadow-lg"></div>
+
+    <!-- ==================== TAB 1: 商品与商铺分类浏览 + 检索排序 ==================== -->
+    <section id="panel-mall" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <!-- 检索与店铺筛选 -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1 flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+            <input id="searchInput" type="text" placeholder="搜索商品名称、品牌或商铺关键词（如：手机、生鲜、咖啡、耳机）" class="flex-1 bg-transparent outline-none text-sm text-[var(--foreground)] min-w-0" />
+            <button id="clearSearchBtn" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer hidden">清空</button>
+          </div>
+          <select id="shopFilter" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs sm:text-sm text-[var(--foreground)]">
+            <option value="0">全部分布式商铺 (6家)</option>
+          </select>
+        </div>
+
+        <!-- 分类筛选 + 多维排序 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap"></div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-[var(--muted-foreground)]">排序：</span>
+            <button data-sort="default" class="sort-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer">综合</button>
+            <button data-sort="sales" class="sort-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer">销量↓</button>
+            <button data-sort="price_asc" class="sort-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer">价格↑</button>
+            <button data-sort="price_desc" class="sort-btn px-2.5 py-1.5 rounded-md border border-[var(--border)] cursor-pointer">价格↓</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品展示网格 -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: 购物车归集增删改 ==================== -->
+    <section id="panel-cart" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-bold">购物车（按商铺自动归集）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">支持按店铺全选、单品勾选、数量增减、删除与一键合并下单</p>
+          </div>
+          <button id="clearCartBtn" class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            清空购物车
+          </button>
+        </div>
+
+        <div id="cartContainer" class="space-y-4"></div>
+
+        <!-- 底部结算条 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3 text-sm">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="selectAllCart" type="checkbox" class="accent-[#e4393c] w-4 h-4" />
+              <span>全选</span>
+            </label>
+            <span class="text-xs text-[var(--muted-foreground)]">已选 <strong id="cartSelectedCount" class="text-[var(--foreground)]">0</strong> 件</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-xs text-[var(--muted-foreground)]">合计（含满额免运费计算）</div>
+              <div class="text-lg font-bold jd-accent-text">¥<span id="cartTotalPrice">0.00</span></div>
+            </div>
+            <button id="checkoutBtn" class="px-5 py-2.5 rounded-lg jd-accent text-sm font-semibold cursor-pointer hover:opacity-90">
+              去结算生成订单
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 下单、微信付款、电子面单发快递公司 ==================== -->
+    <section id="panel-orders" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-bold">订单中心 · 微信付款与快递公司派单演示</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">完整演示：下单生成订单 → 微信付款 → 选择快递公司生成电子面单 → 派单回执与实时轨迹</p>
+          </div>
+        </div>
+        <div id="ordersList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 分布式店铺与地图定位导航 ==================== -->
+    <section id="panel-map" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 左侧交互地图 -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">全国分布式门店 LBS 实时地图</h2>
+              <p id="userLocText" class="text-xs text-[var(--muted-foreground)]">当前定位：广州市番禺区 (23.0598, 113.3895)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <button id="realGpsBtn" class="px-2.5 py-1.5 rounded-lg jd-accent cursor-pointer">获取真实GPS</button>
+              <select id="simCitySelect" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs text-[var(--foreground)]">
+                <option value="23.0598,113.3895,广州">模拟定位：广州</option>
+                <option value="39.9042,116.4074,北京">模拟定位：北京</option>
+                <option value="31.2304,121.4737,上海">模拟定位：上海</option>
+                <option value="22.5431,114.0579,深圳">模拟定位：深圳</option>
+                <option value="30.2741,120.1551,杭州">模拟定位：杭州</option>
+                <option value="30.5728,104.0668,成都">模拟定位：成都</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 交互式 SVG 地图画布 -->
+          <div class="w-full overflow-x-auto bg-[var(--background)] border border-[var(--border)] rounded-xl p-2">
+            <svg id="chinaMapSvg" viewBox="0 0 640 420" class="w-full h-auto min-w-[320px] block"></svg>
+          </div>
+
+          <!-- 导航路线详情面板 -->
+          <div id="navPanel" class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 text-xs space-y-1.5">
+            <div class="font-semibold text-sm">点击地图门店标点或右侧「一键地图导航」查看路线规划</div>
+            <div class="text-[var(--muted-foreground)]">后端采用 Haversine 球面距离公式实时排序，Uni-APP 端支持原生 uni.openLocation 与高德地图导航。</div>
+          </div>
+        </div>
+
+        <!-- 右侧按距离排序的分布式店铺列表 -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">分布式门店列表（按距您由近及远）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">6 家营业中</span>
+          </div>
+          <div id="mapShopList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 图文语音多模态智能客服问答 ==================== -->
+    <section id="panel-ai" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#07c160]"></span>
+            <div>
+              <h2 class="text-base font-bold">即时交互（图文 + 语音）多模态智能客服</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">后端已接入 OpenAI 兼容多模态接口（Qwen-Omni / GPT-4o）；当前演示支持文字问答、传图识物、语音输入与语音播报</p>
+            </div>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">支持 Text / Image / Voice</span>
+        </div>
+
+        <!-- 快捷提问 -->
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button class="quick-q px-2.5 py-1.5 rounded-full border border-[var(--border)] hover:jd-accent-border cursor-pointer">推荐一款性价比高的数码手机</button>
+          <button class="quick-q px-2.5 py-1.5 rounded-full border border-[var(--border)] hover:jd-accent-border cursor-pointer">附近有哪些分布式门店可以导航？</button>
+          <button class="quick-q px-2.5 py-1.5 rounded-full border border-[var(--border)] hover:jd-accent-border cursor-pointer">怎么微信支付和发京东物流快递单？</button>
+          <button id="demoImageBtn" class="px-2.5 py-1.5 rounded-full jd-accent cursor-pointer">一键发送示例图片识物</button>
+        </div>
+
+        <!-- 聊天记录区域 -->
+        <div id="chatMessages" class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-3 min-h-[300px] max-h-[440px] overflow-y-auto"></div>
+
+        <!-- 待发送图片预览 -->
+        <div id="pendingImgBar" class="hidden flex items-center gap-3 p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <img id="pendingImgThumb" class="w-12 h-12 rounded object-cover" alt="预览" />
+          <span class="flex-1 text-[var(--muted-foreground)]">已附带商品图片，可补充提问或直接点击发送进行图文识物</span>
+          <button id="removePendingImg" class="jd-accent-text cursor-pointer font-medium">移除</button>
+        </div>
+
+        <!-- 底部图文语音输入条 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer hover:opacity-80">
+            传图识物
+            <input id="chatImgInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="voiceRecBtn" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs cursor-pointer hover:opacity-80">
+            语音提问
+          </button>
+          <input id="chatTextInput" type="text" placeholder="输入问题（支持商品咨询、比价、订单与物流问答）..." class="flex-1 min-w-[180px] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] outline-none" />
+          <button id="sendChatBtn" class="px-4 py-2 rounded-lg jd-accent text-sm font-semibold cursor-pointer">发送</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 微信支付收银台弹窗 -->
+  <div id="wxPayModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full wx-green flex items-center justify-center font-bold text-xs">微</span>
+          <h3 class="text-base font-bold">微信支付收银台</h3>
+        </div>
+        <button id="closeWxModal" class="text-xs text-[var(--muted-foreground)] cursor-pointer">取消</button>
+      </div>
+      <div class="text-center py-3 border-y border-[var(--border)] space-y-1">
+        <div class="text-xs text-[var(--muted-foreground)]">京东风格商城订单支付</div>
+        <div class="text-3xl font-bold">¥<span id="wxModalAmount">0.00</span></div>
+        <div class="text-xs text-[var(--muted-foreground)]">订单号：<span id="wxModalOrderNo"></span></div>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] space-y-1">
+        <div>支付方式：微信零钱（沙箱演示直通）</div>
+        <div>付款成功后可立即生成电子面单并派发给快递公司</div>
+      </div>
+      <button id="confirmWxPayBtn" class="w-full py-2.5 rounded-xl wx-green font-semibold text-sm cursor-pointer hover:opacity-90">
+        确认微信支付
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 数据模型（与后端 MySQL 扩展脚本一致） ====================
+    const CATEGORIES = ['全部分类', '数码家电', '生鲜超市', '服饰鞋包', '美妆个护', '家居日用'];
+
+    const SHOPS = [
+      { id: 1, name: '京东自营数码旗舰店（广州番禺仓）', category: '数码家电', city: '广州市', address: '广东省广州市番禺区大学城北商业广场A栋101', lat: 23.0598, lng: 113.3895, openTime: '08:30 - 22:00', freeShip: 99, freight: 6, x: 430, y: 345 },
+      { id: 2, name: '京选生鲜超市（北京朝阳店）', category: '生鲜超市', city: '北京市', address: '北京市朝阳区朝阳门外大街18号丰联广场B1层', lat: 39.9220, lng: 116.4436, openTime: '07:30 - 22:30', freeShip: 59, freight: 5, x: 445, y: 120 },
+      { id: 3, name: '潮流服饰品牌集合店（上海浦东店）', category: '服饰鞋包', city: '上海市', address: '上海市浦东新区陆家嘴环路168号正大广场3楼', lat: 31.2359, lng: 121.5017, openTime: '10:00 - 22:00', freeShip: 0, freight: 0, x: 520, y: 242 },
+      { id: 4, name: '全球美妆护肤体验馆（深圳南山店）', category: '美妆个护', city: '深圳市', address: '深圳市南山区深南大道9028号益田假日广场L1层', lat: 22.5333, lng: 113.9304, openTime: '10:00 - 22:00', freeShip: 129, freight: 8, x: 462, y: 365 },
+      { id: 5, name: '智慧家居生活馆（杭州西湖店）', category: '家居日用', city: '杭州市', address: '杭州市西湖区延安路258号湖滨银泰in77 C区', lat: 30.2596, lng: 120.1303, openTime: '09:30 - 22:00', freeShip: 199, freight: 10, x: 492, y: 266 },
+      { id: 6, name: '西南数码极客体验店（成都高新店）', category: '数码家电', city: '成都市', address: '成都市武侯区天府大道北段1700号环球中心E1层', lat: 30.5702, lng: 104.0648, openTime: '09:30 - 21:30', freeShip: 0, freight: 0, x: 258, y: 262 }
+    ];
+
+    const PRODUCTS = [
+      { id: 101, shopId: 1, category: '数码家电', name: '旗舰 5G 智能手机 12GB+256GB 钛金属版', spec: '钛灰 / 256GB', price: 3999, sales: 12840, badge: '京东自营', color: '#3b82f6', icon: '📱' },
+      { id: 102, shopId: 1, category: '数码家电', name: '主动降噪蓝牙无线耳机 Pro 长续航版', spec: '冰川白 / 降噪', price: 599, sales: 9420, badge: '211限时达', color: '#6366f1', icon: '🎧' },
+      { id: 103, shopId: 6, category: '数码家电', name: '轻薄全能笔记本电脑 14英寸 2.8K OLED', spec: '16G / 1TB SSD', price: 5299, sales: 4120, badge: '极客优选', color: '#0ea5e9', icon: '💻' },
+      { id: 104, shopId: 2, category: '生鲜超市', name: '智利进口车厘子 JJ级 2.5kg 冷链礼盒', spec: '2.5kg 原箱直发', price: 168, sales: 21500, badge: '30分钟达', color: '#ef4444', icon: '🍒' },
+      { id: 105, shopId: 2, category: '生鲜超市', name: '现磨阿拉比卡冷萃咖啡液 18颗装', spec: '中深烘 / 0蔗糖', price: 79, sales: 15300, badge: '热销榜1', color: '#92400e', icon: '☕' },
+      { id: 106, shopId: 3, category: '服饰鞋包', name: '防风防水冲锋衣三合一 户外徒步夹克', spec: '曜石黑 / L码', price: 459, sales: 7850, badge: '满300减40', color: '#10b981', icon: '🧥' },
+      { id: 107, shopId: 4, category: '美妆个护', name: '玻尿酸修护精华液 50ml 补水保湿礼盒', spec: '50ml + 赠小样', price: 289, sales: 11200, badge: '正品保障', color: '#ec4899', icon: '🧴' },
+      { id: 108, shopId: 5, category: '家居日用', name: '全自动扫拖一体机器人 激光导航自清洁', spec: '白色基站版', price: 2199, sales: 6340, badge: '上门安装', color: '#f59e0b', icon: '🤖' }
+    ];
+
+    const COURIERS = [
+      { id: 30, code: 'JD', name: '京东物流' },
+      { id: 14, code: 'SF', name: '顺丰速运' },
+      { id: 16, code: 'ZTO', name: '中通快递' },
+      { id: 28, code: 'YTO', name: '圆通速递' },
+      { id: 18, code: 'EMS', name: '中国邮政EMS' }
+    ];
+
+    // ==================== 应用状态 ====================
+    let activeTab = 'mall';
+    let selectedCategory = '全部分类';
+    let selectedShopId = 0;
+    let searchKeyword = '';
+    let sortMode = 'default';
+
+    let cart = [
+      { prodId: 102, qty: 1, checked: true },
+      { prodId: 104, qty: 2, checked: true }
+    ];
+
+    let orders = [
+      {
+        orderNo: 'JD202612210001',
+        shopName: '京东自营数码旗舰店（广州番禺仓）',
+        items: [{ name: '主动降噪蓝牙无线耳机 Pro 长续航版', spec: '冰川白 / 降噪', price: 599, qty: 1 }],
+        total: 599,
+        status: 'UNPAID', // UNPAID -> PAID -> SHIPPED -> COMPLETED
+        createTime: '2026-12-21 13:30:00',
+        wxTxId: null,
+        waybill: null
+      }
+    ];
+
+    let userLocation = { lat: 23.0598, lng: 113.3895, label: '广州市番禺区' };
+    let activeMapShopId = 1;
+    let pendingWxOrderNo = null;
+    let pendingImageDataUrl = null;
+    let isRecording = false;
+    let recognition = null;
+
+    let chatHistory = [
+      {
+        role: 'assistant',
+        text: '您好！我是京东风格商城的图文语音多模态客服。您可以直接打字提问、点击「传图识物」上传图片找同款，或点击「语音提问」用说话的方式咨询商品与物流！',
+        products: [PRODUCTS[0], PRODUCTS[3]]
+      }
+    ];
+
+    // ==================== 工具函数 ====================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(km) {
+      return km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('jd-accent', active);
+        btn.classList.toggle('bg-[var(--background)]', !active);
+        btn.classList.toggle('text-[var(--foreground)]', !active);
+      });
+      if (tab === 'cart') renderCart();
+      if (tab === 'orders') renderOrders();
+      if (tab === 'map') renderMapView();
+      if (tab === 'ai') renderChat();
+    }
+
+    // ==================== TAB 1: 商品与商铺渲染 ====================
+    function initMallControls() {
+      const shopSelect = document.getElementById('shopFilter');
+      SHOPS.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name} [${s.category}]`;
+        shopSelect.appendChild(opt);
+      });
+      shopSelect.addEventListener('change', (e) => {
+        selectedShopId = Number(e.target.value);
+        renderProducts();
+      });
+
+      const catBox = document.getElementById('categoryChips');
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.dataset.cat = cat;
+        btn.className = 'cat-chip px-3 py-1.5 rounded-full text-xs border border-[var(--border)] cursor-pointer transition';
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          renderMallChips();
+          renderProducts();
+        });
+        catBox.appendChild(btn);
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        searchKeyword = e.target.value.trim();
+        clearBtn.classList.toggle('hidden', !searchKeyword);
+        renderProducts();
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchKeyword = '';
+        clearBtn.classList.add('hidden');
+        renderProducts();
+      });
+
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sortMode = btn.dataset.sort;
+          renderSortButtons();
+          renderProducts();
+        });
+      });
+
+      renderMallChips();
+      renderSortButtons();
+    }
+
+    function renderMallChips() {
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        const active = btn.dataset.cat === selectedCategory;
+        btn.classList.toggle('jd-accent', active);
+        btn.classList.toggle('border-transparent', active);
+      });
+    }
+
+    function renderSortButtons() {
+      document.querySelectorAll('.sort-btn').forEach(btn => {
+        const active = btn.dataset.sort === sortMode;
+        btn.classList.toggle('jd-accent', active);
+        btn.classList.toggle('border-transparent', active);
+      });
+    }
+
+    function renderProducts() {
+      let list = PRODUCTS.filter(p => {
+        const shop = SHOPS.find(s => s.id === p.shopId);
+        if (selectedCategory !== '全部分类' && p.category !== selectedCategory) return false;
+        if (selectedShopId > 0 && p.shopId !== selectedShopId) return false;
+        if (searchKeyword) {
+          const kw = searchKeyword.toLowerCase();
+          return p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw) || (shop && shop.name.toLowerCase().includes(kw));
+        }
+        return true;
+      });
+
+      if (sortMode === 'sales') list.sort((a, b) => b.sales - a.sales);
+      else if (sortMode === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (sortMode === 'price_desc') list.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById('productGrid');
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-xl">未找到匹配的商品，请尝试其他关键词或分类</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const shop = SHOPS.find(s => s.id === p.shopId);
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col justify-between transition hover:shadow-md">
+            <div>
+              <div class="h-32 flex items-center justify-center relative" style="background: linear-gradient(135deg, ${p.color}22, ${p.color}44);">
+                <span class="text-5xl select-none">${p.icon}</span>
+                <span class="absolute top-2.5 left-2.5 text-xs px-2 py-0.5 rounded jd-accent font-medium">${p.badge}</span>
+                <span class="absolute bottom-2 right-2.5 text-xs px-2 py-0.5 rounded bg-[var(--card)]/90 text-[var(--muted-foreground)]">${p.category}</span>
+              </div>
+              <div class="p-3 space-y-1.5">
+                <div class="text-sm font-semibold leading-snug line-clamp-2 min-h-[2.5rem]">${p.name}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">规格：${p.spec}</div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-lg font-bold jd-accent-text">¥${p.price}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">已售 ${p.sales.toLocaleString()}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate pt-1 border-t border-[var(--border)]">
+                  🏪 ${shop ? shop.name : '自营商铺'}
+                </div>
+              </div>
+            </div>
+            <div class="px-3 pb-3 flex items-center gap-2">
+              <button onclick="viewShopOnMap(${p.shopId})" class="flex-1 py-1.5 rounded-lg border border-[var(--border)] text-xs cursor-pointer hover:bg-[var(--secondary)]">门店定位</button>
+              <button onclick="addToCart(${p.id})" class="flex-1 py-1.5 rounded-lg jd-accent text-xs font-semibold cursor-pointer hover:opacity-90">加入购物车</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(prodId) {
+      const existing = cart.find(c => c.prodId === prodId);
+      if (existing) existing.qty += 1;
+      else cart.push({ prodId, qty: 1, checked: true });
+      updateBadges();
+      showToast('已加入购物车（按商铺自动归集）');
+    }
+
+    function viewShopOnMap(shopId) {
+      activeMapShopId = shopId;
+      switchTab('map');
+    }
+
+    function updateBadges() {
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById('cartBadge').textContent = totalQty;
+      document.getElementById('orderBadge').textContent = orders.length;
+    }
+
+    // ==================== TAB 2: 购物车归集增删改 ====================
+    function renderCart() {
+      const container = document.getElementById('cartContainer');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-[var(--muted-foreground)]">购物车为空，去「商品与商铺浏览」挑选心仪商品吧！</div>`;
+        document.getElementById('cartSelectedCount').textContent = '0';
+        document.getElementById('cartTotalPrice').textContent = '0.00';
+        document.getElementById('selectAllCart').checked = false;
+        return;
+      }
+
+      // 按商铺归集分组
+      const groups = {};
+      cart.forEach(item => {
+        const prod = PRODUCTS.find(p => p.id === item.prodId);
+        if (!prod) return;
+        if (!groups[prod.shopId]) groups[prod.shopId] = [];
+        groups[prod.shopId].push({ ...item, prod });
+      });
+
+      container.innerHTML = Object.entries(groups).map(([shopId, items]) => {
+        const shop = SHOPS.find(s => s.id === Number(shopId));
+        const allChecked = items.every(i => i.checked);
+        const shopSubtotal = items.filter(i => i.checked).reduce((s, i) => s + i.prod.price * i.qty, 0);
+        return `
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <label class="flex items-center gap-2 font-semibold text-sm cursor-pointer">
+                <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleShopCart(${shopId}, this.checked)" class="accent-[#e4393c] w-4 h-4" />
+                <span>🏪 ${shop ? shop.name : '自营商铺'}</span>
+              </label>
+              <span class="text-xs text-[var(--muted-foreground)]">店铺小计：<strong class="jd-accent-text">¥${shopSubtotal.toFixed(2)}</strong></span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.map(i => `
+                <div class="flex flex-wrap items-center justify-between gap-3 py-1">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <input type="checkbox" ${i.checked ? 'checked' : ''} onchange="toggleCartItem(${i.prodId}, this.checked)" class="accent-[#e4393c] w-4 h-4 shrink-0" />
+                    <div class="w-11 h-11 rounded-lg flex items-center justify-center text-2xl shrink-0" style="background:${i.prod.color}22">${i.prod.icon}</div>
+                    <div class="min-w-0">
+                      <div class="text-sm font-medium truncate">${i.prod.name}</div>
+                      <div class="text-xs text-[var(--muted-foreground)]">${i.prod.spec} · 单价 ¥${i.prod.price}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="flex items-center border border-[var(--border)] rounded-lg overflow-hidden text-xs">
+                      <button onclick="changeCartQty(${i.prodId}, -1)" class="px-2.5 py-1 hover:bg-[var(--secondary)] cursor-pointer">-</button>
+                      <span class="px-3 py-1 font-semibold">${i.qty}</span>
+                      <button onclick="changeCartQty(${i.prodId}, 1)" class="px-2.5 py-1 hover:bg-[var(--secondary)] cursor-pointer">+</button>
+                    </div>
+                    <button onclick="removeCartItem(${i.prodId})" class="text-xs text-[var(--muted-foreground)] hover:jd-accent-text cursor-pointer px-1.5">删除</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectedItems = cart.filter(c => c.checked);
+      const selectedCount = selectedItems.reduce((s, c) => s + c.qty, 0);
+      const total = selectedItems.reduce((s, c) => {
+        const p = PRODUCTS.find(x => x.id === c.prodId);
+        return s + (p ? p.price * c.qty : 0);
+      }, 0);
+
+      document.getElementById('cartSelectedCount').textContent = selectedCount;
+      document.getElementById('cartTotalPrice').textContent = total.toFixed(2);
+      document.getElementById('selectAllCart').checked = cart.length > 0 && cart.every(c => c.checked);
+    }
+
+    function toggleShopCart(shopId, checked) {
+      cart.forEach(c => {
+        const p = PRODUCTS.find(x => x.id === c.prodId);
+        if (p && p.shopId === Number(shopId)) c.checked = checked;
+      });
+      renderCart();
+    }
+
+    function toggleCartItem(prodId, checked) {
+      const item = cart.find(c => c.prodId === prodId);
+      if (item) item.checked = checked;
+      renderCart();
+    }
+
+    function changeCartQty(prodId, delta) {
+      const item = cart.find(c => c.prodId === prodId);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(c => c.prodId !== prodId);
+      updateBadges();
+      renderCart();
+    }
+
+    function removeCartItem(prodId) {
+      cart = cart.filter(c => c.prodId !== prodId);
+      updateBadges();
+      renderCart();
+      showToast('已从购物车移除');
+    }
+
+    document.getElementById('selectAllCart').addEventListener('change', (e) => {
+      cart.forEach(c => c.checked = e.target.checked);
+      renderCart();
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      cart = [];
+      updateBadges();
+      renderCart();
+      showToast('购物车已清空');
+    });
+
+    document.getElementById('checkoutBtn').addEventListener('click', () => {
+      const selected = cart.filter(c => c.checked);
+      if (selected.length === 0) {
+        showToast('请先勾选至少一件商品再结算');
+        return;
+      }
+      // 按商铺拆单生成订单
+      const groups = {};
+      selected.forEach(item => {
+        const p = PRODUCTS.find(x => x.id === item.prodId);
+        if (!p) return;
+        if (!groups[p.shopId]) groups[p.shopId] = [];
+        groups[p.shopId].push({ name: p.name, spec: p.spec, price: p.price, qty: item.qty });
+      });
+
+      const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+      Object.entries(groups).forEach(([shopId, items], idx) => {
+        const shop = SHOPS.find(s => s.id === Number(shopId));
+        const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+        orders.unshift({
+          orderNo: 'JD' + Date.now().toString().slice(-8) + (idx + 1),
+          shopName: shop ? shop.name : '自营商铺',
+          items,
+          total,
+          status: 'UNPAID',
+          createTime: nowStr,
+          wxTxId: null,
+          waybill: null
+        });
+      });
+
+      cart = cart.filter(c => !c.checked);
+      updateBadges();
+      showToast('订单已按商铺归集生成，请完成微信支付！');
+      switchTab('orders');
+    });
+
+    // ==================== TAB 3: 订单、微信支付与电子面单发快递公司 ====================
+    function renderOrders() {
+      const box = document.getElementById('ordersList');
+      if (orders.length === 0) {
+        box.innerHTML = `<div class="text-center py-10 text-sm text-[var(--muted-foreground)]">暂无订单</div>`;
+        return;
+      }
+
+      const statusMeta = {
+        UNPAID: { text: '待微信付款', cls: 'bg-amber-500/15 text-amber-600' },
+        PAID: { text: '已付款 · 待发快递单', cls: 'bg-blue-500/15 text-blue-600' },
+        SHIPPED: { text: '已发给快递公司 · 运输中', cls: 'bg-emerald-500/15 text-emerald-600' },
+        COMPLETED: { text: '已签收完成', cls: 'bg-[var(--secondary)] text-[var(--secondary-foreground)]' }
+      };
+
+      box.innerHTML = orders.map(o => {
+        const st = statusMeta[o.status];
+        return `
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+              <div class="text-sm font-semibold">🏪 ${o.shopName}</div>
+              <span class="text-xs px-2.5 py-1 rounded-full font-medium ${st.cls}">${st.text}</span>
+            </div>
+
+            <div class="space-y-1.5 text-xs sm:text-sm">
+              ${o.items.map(i => `
+                <div class="flex justify-between gap-2">
+                  <span>${i.name} <span class="text-xs text-[var(--muted-foreground)]">(${i.spec}) × ${i.qty}</span></span>
+                  <span class="font-medium">¥${(i.price * i.qty).toFixed(2)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+              <div>订单号：${o.orderNo} ｜ 下单时间：${o.createTime}</div>
+              <div class="text-sm font-bold jd-accent-text">实付金额：¥${o.total.toFixed(2)}</div>
+            </div>
+
+            ${o.wxTxId ? `<div class="text-xs text-[#07c160]">✔ 微信支付已完成 · 交易流水号：${o.wxTxId}</div>` : ''}
+
+            <!-- 状态操作区 -->
+            ${o.status === 'UNPAID' ? `
+              <div class="flex justify-end pt-1">
+                <button onclick="openWxPayModal('${o.orderNo}')" class="px-4 py-2 rounded-lg wx-green text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90">
+                  微信支付（立即付款 ¥${o.total.toFixed(2)}）
+                </button>
+              </div>
+            ` : ''}
+
+            ${o.status === 'PAID' ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-medium">选择快递公司：</span>
+                  <select id="courier-${o.orderNo}" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+                    ${COURIERS.map(c => `<option value="${c.code}">${c.name}</option>`).join('')}
+                  </select>
+                </div>
+                <button onclick="dispatchWaybill('${o.orderNo}')" class="px-4 py-2 rounded-lg jd-accent text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90">
+                  生成电子面单并发给快递公司
+                </button>
+              </div>
+            ` : ''}
+
+            ${o.waybill ? `
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold jd-accent-text">📦 电子面单已推送至【${o.waybill.courierName}】</span>
+                  <span class="font-mono bg-[var(--background)] px-2 py-0.5 rounded border border-[var(--border)]">单号：${o.waybill.waybillNo}</span>
+                </div>
+                <div class="text-[var(--muted-foreground)]">分拣码：${o.waybill.sortingCode} ｜ 派单回执：HTTP 200 快递公司已接单</div>
+                <div class="space-y-1.5 pt-1 border-t border-[var(--border)]">
+                  ${o.waybill.tracks.map((t, idx) => `
+                    <div class="flex gap-2 ${idx === 0 ? 'font-medium text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">
+                      <span class="shrink-0">${idx === 0 ? '●' : '○'}</span>
+                      <div><span>${t.context}</span> <span class="opacity-75">(${t.time})</span></div>
+                    </div>
+                  `).join('')}
+                </div>
+                ${o.status === 'SHIPPED' ? `
+                  <div class="flex justify-end pt-1">
+                    <button onclick="confirmReceive('${o.orderNo}')" class="px-3.5 py-1.5 rounded-lg border jd-accent-border jd-accent-text font-medium cursor-pointer">确认收货</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openWxPayModal(orderNo) {
+      const order = orders.find(o => o.orderNo === orderNo);
+      if (!order) return;
+      pendingWxOrderNo = orderNo;
+      document.getElementById('wxModalAmount').textContent = order.total.toFixed(2);
+      document.getElementById('wxModalOrderNo').textContent = order.orderNo;
+      const modal = document.getElementById('wxPayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('closeWxModal').addEventListener('click', () => {
+      const modal = document.getElementById('wxPayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    document.getElementById('confirmWxPayBtn').addEventListener('click', () => {
+      const order = orders.find(o => o.orderNo === pendingWxOrderNo);
+      if (order) {
+        order.status = 'PAID';
+        order.wxTxId = '420000' + Date.now().toString();
+        showToast('微信支付成功！现在可以选择快递公司生成电子面单派单');
+      }
+      const modal = document.getElementById('wxPayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderOrders();
+    });
+
+    function dispatchWaybill(orderNo) {
+      const order = orders.find(o => o.orderNo === orderNo);
+      if (!order) return;
+      const select = document.getElementById(`courier-${orderNo}`);
+      const code = select ? select.value : 'JD';
+      const courier = COURIERS.find(c => c.code === code) || COURIERS[0];
+      const prefix = code === 'JD' ? 'JDVA' : code;
+      const waybillNo = prefix + new Date().toISOString().slice(0, 10).replace(/-/g, '') + Math.floor(10000000 + Math.random() * 89999999);
+      const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+
+      order.status = 'SHIPPED';
+      order.waybill = {
+        courierName: courier.name,
+        waybillNo,
+        sortingCode: `${code}-${Math.floor(100 + Math.random() * 900)}-${Math.floor(10 + Math.random() * 89)}`,
+        tracks: [
+          { time: nowStr, context: `【${courier.name}】已接收电子面单(${waybillNo})并指派快递员上门揽收` },
+          { time: nowStr, context: `商家仓库已完成打包分拣，并将电子快递单同步推送至${courier.name}调度中心` },
+          { time: nowStr, context: '微信支付成功，系统自动触发电子面单生成' }
+        ]
+      };
+      showToast(`已生成电子面单 ${waybillNo} 并发送给${courier.name}！`);
+      renderOrders();
+    }
+
+    function confirmReceive(orderNo) {
+      const order = orders.find(o => o.orderNo === orderNo);
+      if (order) {
+        order.status = 'COMPLETED';
+        const nowStr = new Date().toLocaleString('zh-CN', { hour12: false });
+        if (order.waybill) {
+          order.waybill.tracks.unshift({ time: nowStr, context: '客户已确认收货签收，感谢您使用京东风格商城！' });
+        }
+        renderOrders();
+        showToast('已确认收货，订单完成！');
+      }
+    }
+
+    // ==================== TAB 4: 分布式店铺与地图定位导航 ====================
+    function projectToSvg(lat, lng) {
+      const x = 60 + ((lng - 96) / (126 - 96)) * 520;
+      const y = 390 - ((lat - 18) / (45 - 18)) * 340;
+      return { x: Math.max(30, Math.min(610, x)), y: Math.max(30, Math.min(390, y)) };
+    }
+
+    function renderMapView() {
+      document.getElementById('userLocText').textContent = `当前定位：${userLocation.label} (${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)})`;
+
+      const sortedShops = SHOPS.map(s => {
+        const km = haversineKm(userLocation.lat, userLocation.lng, s.lat, s.lng);
+        return { ...s, km, distText: formatDistance(km) };
+      }).sort((a, b) => a.km - b.km);
+
+      const userPt = projectToSvg(userLocation.lat, userLocation.lng);
+      const activeShop = sortedShops.find(s => s.id === activeMapShopId) || sortedShops[0];
+      const activePt = projectToSvg(activeShop.lat, activeShop.lng);
+
+      const svg = document.getElementById('chinaMapSvg');
+      svg.innerHTML = `
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="420" fill="url(#grid)" rx="12" />
+        <!-- 简化中国轮廓示意区 -->
+        <path d="M 110 150 Q 190 60 340 85 Q 480 55 565 130 Q 580 235 530 315 Q 460 390 365 370 Q 250 385 160 320 Q 95 250 110 150 Z"
+              fill="currentColor" fill-opacity="0.05" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5" />
+        <!-- 导航连线 -->
+        <line x1="${userPt.x}" y1="${userPt.y}" x2="${activePt.x}" y2="${activePt.y}" stroke="#e4393c" stroke-width="2.5" class="route-line" />
+        <!-- 用户当前定位点 -->
+        <circle cx="${userPt.x}" cy="${userPt.y}" r="14" fill="#2563eb" fill-opacity="0.2" />
+        <circle cx="${userPt.x}" cy="${userPt.y}" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+        <text x="${userPt.x}" y="${userPt.y - 14}" text-anchor="middle" font-size="12" font-weight="600" fill="#2563eb">我的位置</text>
+        <!-- 分布式商铺标记 -->
+        ${sortedShops.map(s => {
+          const pt = projectToSvg(s.lat, s.lng);
+          const isSel = s.id === activeShop.id;
+          return `
+            <g class="cursor-pointer" onclick="selectMapShop(${s.id})">
+              <circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 12 : 8}" fill="#e4393c" fill-opacity="${isSel ? 0.25 : 0.15}" />
+              <circle cx="${pt.x}" cy="${pt.y}" r="${isSel ? 7 : 5.5}" fill="#e4393c" stroke="#ffffff" stroke-width="2" />
+              <text x="${pt.x + 10}" y="${pt.y + 4}" font-size="12" font-weight="${isSel ? '700' : '500'}" fill="currentColor">${s.city.replace('市', '')} · ${s.distText}</text>
+            </g>
+          `;
+        }).join('')}
+      `;
+
+      // 更新导航详情面板
+      const driveMinutes = Math.max(8, Math.round(activeShop.km * 1.4));
+      const amapUrl = `https://uri.amap.com/navigation?to=${activeShop.lng},${activeShop.lat},${encodeURIComponent(activeShop.name)}&mode=car&coordinate=gaode`;
+      document.getElementById('navPanel').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm">🧭 导航目标：${activeShop.name}</div>
+          <span class="px-2 py-0.5 rounded jd-accent text-xs">直线距离 ${activeShop.distText}</span>
+        </div>
+        <div class="text-[var(--muted-foreground)]">详细地址：${activeShop.address}</div>
+        <div class="text-[var(--muted-foreground)]">预计驾车/同城配送时长：约 ${driveMinutes > 60 ? (driveMinutes / 60).toFixed(1) + ' 小时' : driveMinutes + ' 分钟'} ｜ 营业时间：${activeShop.openTime}</div>
+        <div class="flex flex-wrap gap-2 pt-1.5">
+          <a href="${amapUrl}" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-lg jd-accent text-xs font-semibold no-underline">打开高德地图实景导航 ↗</a>
+          <button onclick="enterShopFromMap(${activeShop.id})" class="px-3.5 py-1.5 rounded-lg border border-[var(--border)] text-xs cursor-pointer hover:bg-[var(--secondary)]">进入该店铺选购商品</button>
+        </div>
+      `;
+
+      // 右侧列表
+      document.getElementById('mapShopList').innerHTML = sortedShops.map(s => `
+        <div onclick="selectMapShop(${s.id})" class="p-3 rounded-xl border cursor-pointer transition space-y-1 ${s.id === activeShop.id ? 'jd-accent-border bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)]/50'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold truncate">${s.name}</span>
+            <span class="text-xs jd-accent-text font-semibold shrink-0">${s.distText}</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">${s.category} ｜ ${s.address}</div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button onclick="event.stopPropagation(); enterShopFromMap(${s.id})" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs cursor-pointer">进店逛逛</button>
+            <button onclick="event.stopPropagation(); selectMapShop(${s.id}); showToast('已规划前往「${s.city}」门店导航路线')" class="px-2.5 py-1 rounded jd-accent text-xs cursor-pointer">一键地图导航</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectMapShop(shopId) {
+      activeMapShopId = shopId;
+      renderMapView();
+    }
+
+    function enterShopFromMap(shopId) {
+      selectedShopId = shopId;
+      document.getElementById('shopFilter').value = String(shopId);
+      switchTab('mall');
+      renderProducts();
+      showToast('已切换至该分布式商铺商品列表');
+    }
+
+    document.getElementById('simCitySelect').addEventListener('change', (e) => {
+      const [lat, lng, label] = e.target.value.split(',');
+      userLocation = { lat: Number(lat), lng: Number(lng), label: label + '市中心' };
+      renderMapView();
+      showToast(`已切换当前位置至 ${label}，门店距离已实时重算`);
+    });
+
+    document.getElementById('realGpsBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('浏览器不支持 GPS，请使用右侧模拟城市定位');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: '浏览器实时GPS定位' };
+          renderMapView();
+          showToast('已获取真实 GPS 坐标并重算最近门店');
+        },
+        () => showToast('未授权 GPS 定位，已保留当前演示坐标')
+      );
+    });
+
+    // ==================== TAB 5: 图文语音多模态智能客服 ====================
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = chatHistory.map((m, idx) => `
+        <div class="flex gap-2.5 ${m.role === 'user' ? 'flex-row-reverse' : ''}">
+          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${m.role === 'user' ? 'bg-[var(--foreground)] text-[var(--background)]' : 'jd-accent'}">
+            ${m.role === 'user' ? '我' : 'AI'}
+          </div>
+          <div class="max-w-[82%] space-y-2">
+            <div class="p-3 rounded-xl text-xs sm:text-sm leading-relaxed border border-[var(--border)] ${m.role === 'user' ? 'jd-accent border-transparent' : 'bg-[var(--card)]'}">
+              ${m.image ? `<img src="${m.image}" class="max-w-[180px] rounded-lg mb-2 border border-white/20" alt="用户上传图片" />` : ''}
+              ${m.isVoice ? `<div class="inline-block px-2 py-0.5 mb-1.5 rounded bg-black/15 text-xs">🎤 语音消息已转写</div>` : ''}
+              <div class="whitespace-pre-wrap">${m.text}</div>
+              ${m.role === 'assistant' ? `
+                <button onclick="speakText(${idx})" class="mt-2 px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs cursor-pointer hover:opacity-80">
+                  🔊 语音朗读回复
+                </button>
+              ` : ''}
+            </div>
+            ${m.products && m.products.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${m.products.map(p => `
+                  <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-2 flex items-center gap-2.5 text-xs">
+                    <div class="w-10 h-10 rounded flex items-center justify-center text-xl shrink-0" style="background:${p.color}22">${p.icon}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium truncate">${p.name}</div>
+                      <div class="jd-accent-text font-bold">¥${p.price}</div>
+                    </div>
+                    <button onclick="addToCart(${p.id})" class="px-2 py-1 rounded jd-accent shrink-0 cursor-pointer">加购</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAiReply(text, hasImage, isVoice) {
+      const q = (text || '').toLowerCase();
+      let matched = PRODUCTS.filter(p => q && (p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+      if (q.includes('手机') || q.includes('数码') || q.includes('耳机') || q.includes('电脑')) {
+        matched = PRODUCTS.filter(p => p.category === '数码家电');
+      } else if (q.includes('生鲜') || q.includes('车厘子') || q.includes('咖啡')) {
+        matched = PRODUCTS.filter(p => p.category === '生鲜超市');
+      } else if (matched.length === 0) {
+        matched = [PRODUCTS[0], PRODUCTS[1]];
+      }
+
+      let reply = '';
+      if (hasImage) {
+        reply = '【多模态图文识物结果】已识别您上传的商品图片！为您在商城数据库中匹配到最相似的高口碑在售商品，支持 211 限时达与 7 天无理由退换，可直接点击下方卡片加入购物车：';
+      } else if (q.includes('门店') || q.includes('地图') || q.includes('导航') || q.includes('附近')) {
+        reply = '本商城在全国部署了 6 家分布式云仓与实体体验店（广州番禺、北京朝阳、上海浦东、深圳南山、杭州西湖、成都高新）。点击顶部「4. 分布式店铺与地图导航」即可查看实时 GPS 距离并一键高德导航！';
+        matched = [];
+      } else if (q.includes('微信') || q.includes('支付') || q.includes('快递') || q.includes('面单') || q.includes('物流')) {
+        reply = '下单流程非常简单：\n1. 在「购物车」勾选商品生成订单；\n2. 进入「订单中心」点击「微信支付」完成付款；\n3. 选择京东物流、顺丰或中通等快递公司，一键生成电子面单并自动推送给快递公司，实时追踪物流节点！';
+        matched = [];
+      } else {
+        reply = `${isVoice ? '【语音提问已识别】' : ''}结合商城实时商品库，为您精选以下高性价比热门商品，您可以点击「加购」直接体验下单与微信支付全流程：`;
+      }
+
+      return { role: 'assistant', text: reply, products: matched.slice(0, 2) };
+    }
+
+    function sendChatMessage(overrideText, isVoice = false) {
+      const input = document.getElementById('chatTextInput');
+      const text = (overrideText !== undefined ? overrideText : input.value).trim();
+      if (!text && !pendingImageDataUrl) return;
+
+      chatHistory.push({
+        role: 'user',
+        text: text || '请帮我识别这张商品图片并推荐商城同款',
+        image: pendingImageDataUrl,
+        isVoice
+      });
+      const hadImg = Boolean(pendingImageDataUrl);
+      input.value = '';
+      pendingImageDataUrl = null;
+      document.getElementById('pendingImgBar').classList.add('hidden');
+      renderChat();
+
+      setTimeout(() => {
+        chatHistory.push(generateAiReply(text, hadImg, isVoice));
+        renderChat();
+      }, 380);
+    }
+
+    function speakText(idx) {
+      const msg = chatHistory[idx];
+      if (!msg) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(msg.text);
+        utter.lang = 'zh-CN';
+        window.speechSynthesis.speak(utter);
+        showToast('正在语音播报 AI 回复...');
+      } else {
+        showToast('当前浏览器不支持语音合成朗读');
+      }
+    }
+
+    document.getElementById('sendChatBtn').addEventListener('click', () => sendChatMessage());
+    document.getElementById('chatTextInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMessage();
+    });
+
+    document.querySelectorAll('.quick-q').forEach(btn => {
+      btn.addEventListener('click', () => sendChatMessage(btn.textContent));
+    });
+
+    document.getElementById('chatImgInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImageDataUrl = reader.result;
+        document.getElementById('pendingImgThumb').src = pendingImageDataUrl;
+        document.getElementById('pendingImgBar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('removePendingImg').addEventListener('click', () => {
+      pendingImageDataUrl = null;
+      document.getElementById('pendingImgBar').classList.add('hidden');
+    });
+
+    document.getElementById('demoImageBtn').addEventListener('click', () => {
+      // 生成内联 SVG 示例商品图（耳机）供课堂一键演示图文识物
+      const svgDemo = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><rect width="240" height="160" rx="16" fill="#eef2ff"/><text x="120" y="92" text-anchor="middle" font-size="64">🎧</text><text x="120" y="138" text-anchor="middle" font-size="14" fill="#4f46e5" font-family="sans-serif">示例拍照商品图：降噪蓝牙耳机</text></svg>`;
+      pendingImageDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgDemo);
+      sendChatMessage('帮我看看这款耳机商城有同款吗？多少钱？', false);
+    });
+
+    document.getElementById('voiceRecBtn').addEventListener('click', () => {
+      const btn = document.getElementById('voiceRecBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRec) {
+        showToast('已模拟语音转写发送（当前浏览器无原生语音识别）');
+        sendChatMessage('帮我推荐一款数码耳机，顺便告诉我怎么发快递单', true);
+        return;
+      }
+
+      if (!isRecording) {
+        isRecording = true;
+        btn.textContent = '⏹ 停止说话';
+        btn.classList.add('jd-accent');
+        recognition = new SpeechRec();
+        recognition.lang = 'zh-CN';
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          sendChatMessage(transcript, true);
+        };
+        recognition.onerror = () => {
+          sendChatMessage('推荐一款热销数码手机并查询附近门店', true);
+        };
+        recognition.onend = () => {
+          isRecording = false;
+          btn.textContent = '语音提问';
+          btn.classList.remove('jd-accent');
+        };
+        recognition.start();
+      } else {
+        if (recognition) recognition.stop();
+      }
+    });
+
+    // ==================== 初始化 ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    initMallControls();
+    renderProducts();
+    updateBadges();
+    switchTab('mall');
+  </script>
+</body>
+</html>

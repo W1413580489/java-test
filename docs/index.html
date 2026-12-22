@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在线交互演示导航 · Java Spring Boot + Uni-APP 项目集</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-3xl w-full space-y-6">
+    <div class="text-center space-y-2">
+      <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">Java Spring Boot 4 + Vue 3 Uni-APP</span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">在线交互演示中心</h1>
+      <p class="text-sm text-slate-600">以下两个项目同属本仓库，演示界面完全独立，点击下方卡片即可免安装直接体验</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 入口 1：京东风格商城 -->
+      <a href="./mall-demo.html" class="group block bg-white border-2 border-slate-200 hover:border-red-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-xl font-bold">京</div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-red-50 text-red-700 font-medium">6 大完整电商模块</span>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold group-hover:text-red-600 transition">京东风格电子商务商城</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            商品/商铺分类浏览、检索排序、购物车按商铺归集增删改、微信支付与电子面单派单、分布式门店 GPS 地图导航、图文语音多模态客服。
+          </p>
+        </div>
+        <div class="pt-2 text-sm font-semibold text-red-600">进入商城演示 →</div>
+      </a>
+
+      <!-- 入口 2：井字棋小游戏 -->
+      <a href="./tictactoe-demo.html" class="group block bg-white border-2 border-slate-200 hover:border-blue-600 rounded-2xl p-6 shadow-sm hover:shadow-md transition space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="w-12 h-12 rounded-xl bg-slate-800 text-white flex items-center justify-center text-xl font-bold">#</div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-medium">Minimax 算法 &amp; 双人对战</span>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold group-hover:text-blue-600 transition">井字棋小游戏</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            支持人机对战（简单 / 困难 Minimax 不可战胜算法）、先手 X / 后手 O 切换、双人同屏对战、胜线高亮、悔棋与战绩计分板。
+          </p>
+        </div>
+        <div class="pt-2 text-sm font-semibold text-blue-600">进入井字棋演示 →</div>
+      </a>
+    </div>
+
+    <div class="text-center text-xs text-slate-500">
+      源码仓库：<a href="https://github.com/W1413580489/java-test" class="underline hover:text-slate-800">W1413580489/java-test</a>
+    </div>
+  </div>
+</body>
+</html>
