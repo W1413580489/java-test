@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>井字棋小游戏 · 在线交互演示版</title>
+    <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --muted-foreground: #64748b;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .jd-accent { background-color: #e4393c; color: #ffffff; }
+    .jd-accent-text { color: #e4393c; }
+    .jd-accent-border { border-color: #e4393c; }
+    .ttt-board-frame {
+      background-color: #475569;
+      border: 3px solid #334155;
+    }
+    .ttt-cell {
+      border: 2px solid #64748b;
+    }
+    .ttt-cell:hover {
+      border-color: #e4393c;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-4">
+    <!-- 标题卡 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl jd-accent flex items-center justify-center font-extrabold text-base shrink-0">#</div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">井字棋小游戏（在线交互演示版）</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">Java Spring Boot + Uni-APP · 人机 Minimax 算法 &amp; 双人对战</p>
+          </div>
+        </div>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">独立演示入口</span>
+      </div>
+    </header>
+
+    <!-- 主游戏面板 -->
+    <main class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- 模式与难度控制 -->
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm">
+          <button id="tttModePve" onclick="setTttMode('PVE')" class="py-2 rounded-lg font-semibold cursor-pointer transition">人机对战 (PVE)</button>
+          <button id="tttModePvp" onclick="setTttMode('PVP')" class="py-2 rounded-lg font-semibold cursor-pointer transition">双人同屏 (PVP)</button>
+        </div>
+
+        <div id="tttPveOptions" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">AI 难度：</span>
+            <button id="tttDiffEasy" onclick="setTttDiff('EASY')" class="px-2.5 py-1 rounded-full border border-[var(--border)] cursor-pointer">简单</button>
+            <button id="tttDiffHard" onclick="setTttDiff('HARD')" class="px-2.5 py-1 rounded-full border border-[var(--border)] cursor-pointer">困难 (Minimax)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">执子：</span>
+            <button id="tttSymX" onclick="setTttSymbol('X')" class="px-2.5 py-1 rounded-full border border-[var(--border)] cursor-pointer">先手 X</button>
+            <button id="tttSymO" onclick="setTttSymbol('O')" class="px-2.5 py-1 rounded-full border border-[var(--border)] cursor-pointer">后手 O</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 计分板 -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">X 胜</div>
+          <div id="tttScoreX" class="text-xl font-bold jd-accent-text">0</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">平局</div>
+          <div id="tttScoreDraw" class="text-xl font-bold">0</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">O 胜</div>
+          <div id="tttScoreO" class="text-xl font-bold text-blue-500">0</div>
+        </div>
+      </div>
+
+      <!-- 状态提示 -->
+      <div id="tttStatusBanner" class="text-center text-sm font-semibold py-2.5 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+        轮到你落子（执 X）
+      </div>
+
+      <!-- 3x3 高对比度棋盘 -->
+      <div id="tttBoard" class="ttt-board-frame grid grid-cols-3 gap-2.5 max-w-[330px] mx-auto p-3 rounded-2xl shadow-inner"></div>
+
+      <!-- 操作按钮 -->
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button onclick="undoTtt()" class="py-2.5 rounded-xl border-2 jd-accent-border jd-accent-text text-sm font-semibold cursor-pointer hover:opacity-80">
+          悔棋一步
+        </button>
+        <button onclick="resetTtt()" class="py-2.5 rounded-xl jd-accent text-sm font-semibold cursor-pointer hover:opacity-90">
+          重新开局
+        </button>
+      </div>
+    </main>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--background)] text-xs sm:text-sm font-medium shadow-lg"></div>
+  </div>
+
+  <script>
+    const TTT_WIN_LINES = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+
+    let tttMode = 'PVE';
+    let tttDiff = 'HARD';
+    let tttPlayerSym = 'X';
+    let tttBoard = ['', '', '', '', '', '', '', '', ''];
+    let tttTurn = 'X';
+    let tttStatus = 'PLAYING';
+    let tttWinLine = [];
+    let tttHistory = [];
+    let tttScore = { x: 0, o: 0, draw: 0 };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function setTttMode(mode) {
+      tttMode = mode;
+      resetTtt();
+    }
+
+    function setTttDiff(diff) {
+      tttDiff = diff;
+      resetTtt();
+    }
+
+    function setTttSymbol(sym) {
+      tttPlayerSym = sym;
+      resetTtt();
+    }
+
+    function resetTtt() {
+      tttBoard = ['', '', '', '', '', '', '', '', ''];
+      tttTurn = 'X';
+      tttStatus = 'PLAYING';
+      tttWinLine = [];
+      tttHistory = [];
+      if (tttMode === 'PVE' && tttPlayerSym === 'O') {
+        const aiIdx = computeTttAiMove(tttBoard, 'X', 'O');
+        if (aiIdx >= 0) {
+          tttBoard[aiIdx] = 'X';
+          tttHistory.push(aiIdx);
+          tttTurn = 'O';
+        }
+      }
+      renderTtt();
+    }
+
+    function clickTttCell(idx) {
+      if (tttStatus !== 'PLAYING' || tttBoard[idx]) return;
+      tttBoard[idx] = tttTurn;
+      tttHistory.push(idx);
+      if (evaluateTtt()) {
+        renderTtt();
+        return;
+      }
+      tttTurn = tttTurn === 'X' ? 'O' : 'X';
+      const aiSym = tttPlayerSym === 'X' ? 'O' : 'X';
+      if (tttMode === 'PVE' && tttTurn === aiSym) {
+        const aiIdx = computeTttAiMove(tttBoard, aiSym, tttPlayerSym);
+        if (aiIdx >= 0) {
+          tttBoard[aiIdx] = aiSym;
+          tttHistory.push(aiIdx);
+          if (!evaluateTtt()) {
+            tttTurn = tttPlayerSym;
+          }
+        }
+      }
+      renderTtt();
+    }
+
+    function undoTtt() {
+      if (tttStatus !== 'PLAYING' || tttHistory.length === 0) {
+        showToast('当前无法悔棋，请点击重新开局');
+        return;
+      }
+      const steps = tttMode === 'PVE' && tttHistory.length >= 2 ? 2 : 1;
+      for (let i = 0; i < steps && tttHistory.length > 0; i++) {
+        const lastIdx = tttHistory.pop();
+        tttTurn = tttBoard[lastIdx];
+        tttBoard[lastIdx] = '';
+      }
+      tttWinLine = [];
+      renderTtt();
+    }
+
+    function evaluateTtt() {
+      for (const line of TTT_WIN_LINES) {
+        const [a, b, c] = line;
+        if (tttBoard[a] && tttBoard[a] === tttBoard[b] && tttBoard[b] === tttBoard[c]) {
+          tttWinLine = line;
+          if (tttBoard[a] === 'X') {
+            tttStatus = 'X_WIN';
+            tttScore.x++;
+          } else {
+            tttStatus = 'O_WIN';
+            tttScore.o++;
+          }
+          return true;
+        }
+      }
+      if (tttBoard.every(v => v !== '')) {
+        tttStatus = 'DRAW';
+        tttScore.draw++;
+        return true;
+      }
+      return false;
+    }
+
+    function computeTttAiMove(board, ai, human) {
+      const empty = [];
+      for (let i = 0; i < 9; i++) if (!board[i]) empty.push(i);
+      if (empty.length === 0) return -1;
+      if (tttDiff === 'EASY' && Math.random() < 0.5) {
+        return empty[Math.floor(Math.random() * empty.length)];
+      }
+      if (empty.length === 9) return 4;
+      const copy = [...board];
+      let bestScore = -999;
+      let bestMove = empty[0];
+      for (const idx of empty) {
+        copy[idx] = ai;
+        const score = tttMinimax(copy, 0, false, ai, human);
+        copy[idx] = '';
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = idx;
+        }
+      }
+      return bestMove;
+    }
+
+    function tttMinimax(b, depth, isMax, ai, human) {
+      for (const [a, c, d] of TTT_WIN_LINES) {
+        if (b[a] && b[a] === b[c] && b[c] === b[d]) {
+          return b[a] === ai ? 10 - depth : depth - 10;
+        }
+      }
+      if (b.every(v => v !== '')) return 0;
+      if (isMax) {
+        let best = -999;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = ai;
+            best = Math.max(best, tttMinimax(b, depth + 1, false, ai, human));
+            b[i] = '';
+          }
+        }
+        return best;
+      } else {
+        let best = 999;
+        for (let i = 0; i < 9; i++) {
+          if (!b[i]) {
+            b[i] = human;
+            best = Math.min(best, tttMinimax(b, depth + 1, true, ai, human));
+            b[i] = '';
+          }
+        }
+        return best;
+      }
+    }
+
+    function renderTtt() {
+      document.getElementById('tttModePve').classList.toggle('jd-accent', tttMode === 'PVE');
+      document.getElementById('tttModePvp').classList.toggle('jd-accent', tttMode === 'PVP');
+      document.getElementById('tttPveOptions').classList.toggle('hidden', tttMode !== 'PVE');
+
+      document.getElementById('tttDiffEasy').classList.toggle('jd-accent', tttDiff === 'EASY');
+      document.getElementById('tttDiffHard').classList.toggle('jd-accent', tttDiff === 'HARD');
+      document.getElementById('tttSymX').classList.toggle('jd-accent', tttPlayerSym === 'X');
+      document.getElementById('tttSymO').classList.toggle('jd-accent', tttPlayerSym === 'O');
+
+      document.getElementById('tttScoreX').textContent = tttScore.x;
+      document.getElementById('tttScoreDraw').textContent = tttScore.draw;
+      document.getElementById('tttScoreO').textContent = tttScore.o;
+
+      const banner = document.getElementById('tttStatusBanner');
+      if (tttStatus === 'X_WIN') banner.textContent = '🎉 X 方获胜！点击「重新开局」再来一局';
+      else if (tttStatus === 'O_WIN') banner.textContent = '🎉 O 方获胜！点击「重新开局」再来一局';
+      else if (tttStatus === 'DRAW') banner.textContent = '🤝 棋逢对手，本局平局！';
+      else if (tttMode === 'PVE') banner.textContent = `轮到你落子（执 ${tttPlayerSym}）`;
+      else banner.textContent = `当前回合：${tttTurn} 方落子`;
+
+      const boardEl = document.getElementById('tttBoard');
+      boardEl.innerHTML = tttBoard.map((val, idx) => {
+        const isWin = tttWinLine.includes(idx);
+        const colorCls = val === 'X' ? 'jd-accent-text' : val === 'O' ? 'text-blue-500' : '';
+        const winCls = isWin ? 'ring-4 ring-amber-400 bg-amber-500/20' : 'bg-[var(--card)]';
+        return `
+          <button onclick="clickTttCell(${idx})" class="ttt-cell aspect-square rounded-xl ${winCls} flex items-center justify-center text-4xl font-extrabold cursor-pointer transition ${colorCls}">
+            ${val}
+          </button>
+        `;
+      }).join('');
+    }
+
+    renderTtt();
+  </script>
+</body>
+</html>

@@ -619,16 +619,16 @@ const minimaxLocal = (b, depth, isMax, ai, human) => {
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   gap: 14rpx;
-  background: #374151;
+  background: #475569;
   padding: 16rpx;
   border-radius: 24rpx;
-  border: 4rpx solid #1f2937;
+  border: 4rpx solid #334155;
   box-sizing: border-box;
 }
 
 .cell {
-  background: #fff;
-  border: 3rpx solid #9ca3af;
+  background: #ffffff;
+  border: 3rpx solid #64748b;
   border-radius: 14rpx;
   display: flex;
   align-items: center;

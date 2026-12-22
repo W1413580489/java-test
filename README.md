@@ -1,48 +1,47 @@
-# Java Spring Boot + Uni-APP 教学项目集（京东风格商城 & 井字棋小游戏）
+# 京东风格电子商务商城 & 井字棋小游戏（Java IntelliJ IDEA + Uni-APP）
 
-本仓库基于开源项目 **[Mall4j (`gz-yami/mall4j`)](https://github.com/gz-yami/mall4j)** 二次开发，采用 **Java 21 + Spring Boot 4 + Maven + MyBatis-Plus + Vue 3 Uni-APP** 架构，包含两个独立可演示项目：
-
-1. **京东风格电子商务商城**（商品/商铺分类浏览、检索排序、购物车归集增删改、微信支付与电子面单发快递公司、分布式店铺地图定位导航、图文语音多模态智能问答）
-2. **井字棋小游戏**（支持人机 Minimax 最优算法 & 双人同屏对战、先后手切换、悔棋、胜线高亮与计分板）
+本仓库包含两个使用 **Java 21 + Spring Boot 4 + Maven + Vue 3 Uni-APP** 开发的教学演示项目，并提供**两个完全独立的在线交互演示入口**（免安装、浏览器直接点开体验）。
 
 ---
 
-## 🌐 在线交互演示入口（免安装，电脑/手机浏览器直接打开）
+## 🌐 在线交互演示入口（免安装 · 浏览器直接访问）
 
-两个项目的演示界面**完全独立**，点击下方对应入口即可体验（通过 GitHub Pages 托管于本仓库 `docs/` 目录）：
+> 为避免混淆，商城与小游戏已拆分为两个独立演示页面：
 
-| 项目名称 | 在线交互演示入口 | 演示内容 |
+| 项目 | 在线演示入口（GitHub Pages） | 本地/仓库源码文件 |
 | --- | --- | --- |
-| **🏠 演示导航页** | 👉 **[打开在线演示导航中心](https://w1413580489.github.io/java-test/)** | 两个独立项目的统一入口页 |
-| **🛒 京东风格电子商务商城** | 👉 **[进入商城在线演示](https://w1413580489.github.io/java-test/mall-demo.html)** | 商品/商铺分类、检索排序、购物车归集、微信支付、电子面单发快递、LBS 地图导航、图文语音智能客服 |
-| **#️⃣ 井字棋小游戏** | 👉 **[进入井字棋在线演示](https://w1413580489.github.io/java-test/tictactoe-demo.html)** | 人机对战（简单 / 困难 Minimax 算法）、双人同屏对战、先手/后手、悔棋、高对比度棋盘与计分板 |
+| **🛒 入口一：京东风格电子商务商城** | 👉 **[点此打开商城在线演示](https://w1413580489.github.io/java-test/mall-demo.html)** | [`docs/mall-demo.html`](docs/mall-demo.html) |
+| **🎮 入口二：井字棋小游戏（Minimax AI）** | 👉 **[点此打开井字棋在线演示](https://w1413580489.github.io/java-test/tic-tac-toe-demo.html)** | [`docs/tic-tac-toe-demo.html`](docs/tic-tac-toe-demo.html) |
+| **🏠 双项目演示导航主页** | 👉 **[打开演示导航页](https://w1413580489.github.io/java-test/)** | [`docs/index.html`](docs/index.html) |
 
 ---
 
-## 📦 项目一：京东风格电子商务商城
+## 一、京东风格电子商务商城（基于 Mall4j 二次开发）
 
-| 功能模块 | Java 后端接口 (`yami-shop-api`) | Uni-APP 前端页面 (`front-end/mall4uni`) |
-| --- | --- | --- |
-| **一、商品与商铺分类浏览** | `CategoryController`、`ShopBrowseController` (`/shop/industries`, `/shop/list`, `/shop/detail/{shopId}`) | `pages/category/category.vue`、`pages/shop-map/shop-map.vue`、`pages/shop-detail/shop-detail.vue` |
-| **二、商品检索与多维排序** | `SearchController` (`/search/searchProdPage`)、`ShopBrowseController` (`/shop/prods`) | `pages/search-page/search-page.vue`、`pages/search-prod-show/search-prod-show.vue` |
-| **三、购物车按商铺归集增删改** | `ShopCartController` | `pages/basket/basket.vue` |
-| **四、下单、微信付款、电子面单发快递** | `OrderController`、`PayController` (`/p/order/wxPay`)、`ExpressDispatchController` (`/express/companies`, `/p/express/generateAndDispatch`)、`DeliveryController` | `pages/submit-order/submit-order.vue`、`pages/order-detail/order-detail.vue`、`pages/express-delivery/express-delivery.vue` |
-| **五、分布式店铺与地图定位导航** | `ShopBrowseController` (`/shop/nearby` Haversine 球面距离计算) | `pages/shop-map/shop-map.vue` (`uni.getLocation` + `<map>` + `uni.openLocation`/高德导航) |
-| **六、即时交互（图文语音）问答** | `AiAssistantController` (`/ai/chat`, `/ai/history`, `/ai/config`，对接阿里云通义千问 `qwen-omni-turbo` / OpenAI `gpt-4o` 等多模态 API) | `pages/ai-chat/ai-chat.vue`（文字、拍照传图识物、语音输入与语音播报、商品卡片） |
+完整覆盖六大核心电商业务模块：
+1. **商品与商铺的分类浏览**：[`CategoryController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/CategoryController.java)、[`ShopBrowseController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/ShopBrowseController.java)、[`shop-detail.vue`](front-end/mall4uni/src/pages/shop-detail/shop-detail.vue)
+2. **商品信息的检索、排序**：[`SearchController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/SearchController.java)（全局检索与综合/销量/价格升降序）+ `/shop/prods`（店内检索与多维排序）
+3. **购物车归集订单增删改**：[`ShopCartController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/ShopCartController.java)、[`basket.vue`](front-end/mall4uni/src/pages/basket/basket.vue)（按商铺归集、增删改数量、勾选结算）
+4. **下单、微信付款、生成电子面单发给快递公司**：[`PayController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/PayController.java)（`/p/order/wxPay`）、[`ExpressDispatchController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/ExpressDispatchController.java)（`/p/express/generateAndDispatch`）、[`order-detail.vue`](front-end/mall4uni/src/pages/order-detail/order-detail.vue)
+5. **分布式店铺与地图定位、地图导航**：[`ShopBrowseController.nearbyShops`](yami-shop-api/src/main/java/com/yami/shop/api/controller/ShopBrowseController.java)（Haversine 距离算法）、[`shop-map.vue`](front-end/mall4uni/src/pages/shop-map/shop-map.vue)（GPS 定位、地图标点、一键导航）
+6. **即时交互（图文 + 语音）问题问答**：[`AiAssistantController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/AiAssistantController.java)（兼容阿里云通义千问 `qwen-omni-turbo` / OpenAI `gpt-4o` 多模态 API）、[`ai-chat.vue`](front-end/mall4uni/src/pages/ai-chat/ai-chat.vue)
 
----
-
-## 🎮 项目二：井字棋小游戏（同仓库同框架）
-
-- **Java 后端**：`yami-shop-api/src/main/java/com/yami/shop/api/controller/TicTacToeController.java`
-  - `POST /game/tictactoe/new`（创建 PVE/PVP 对局，支持 `EASY`/`HARD` 难度与 `X`/`O` 先后手）
-  - `POST /game/tictactoe/move`（落子校验、胜负与胜线判定、Minimax AI 自动应答）
-  - `POST /game/tictactoe/undo`（悔棋）
-  - `GET /game/tictactoe/state` & `GET /game/tictactoe/scoreboard`（状态与全局战绩统计）
-- **Uni-APP 前端**：`front-end/mall4uni/src/pages/tic-tac-toe/tic-tac-toe.vue`（已注册在 `pages.json` 并接入首页快捷入口）
+> 详细数据库脚本、IntelliJ IDEA 启动步骤与多模态 API Key 配置见 [`README_JD_MALL.md`](README_JD_MALL.md)。
 
 ---
 
-## 🚀 本地开发运行说明（IntelliJ IDEA + Uni-APP）
+## 二、井字棋小游戏（同仓库 Java + Uni-APP）
 
-详细数据库初始化脚本（`db/yami_shop.sql` + `db/jd_mall_extension.sql`）、IntelliJ IDEA 启动步骤以及多模态 AI / 快递 API Key 配置请见 [README_JD_MALL.md](./README_JD_MALL.md)。
+- **Java Spring Boot 后端**：[`TicTacToeController`](yami-shop-api/src/main/java/com/yami/shop/api/controller/TicTacToeController.java)
+  - `POST /game/tictactoe/new`：新建对局（支持 `PVE` 人机 / `PVP` 双人、`EASY` / `HARD` 难度、`X` / `O` 先后手）
+  - `POST /game/tictactoe/move`：落子校验、胜负判定与 **Minimax 极小化极大最优算法**
+  - `POST /game/tictactoe/undo`：悔棋
+  - `GET /game/tictactoe/scoreboard`：战绩统计
+- **Uni-APP 前端**：[`tic-tac-toe.vue`](front-end/mall4uni/src/pages/tic-tac-toe/tic-tac-toe.vue)（高对比度粗边框 3×3 棋盘、胜线高亮、离线兜底引擎）
+
+---
+
+## 三、本地开发快速启动
+
+1. **后端（IntelliJ IDEA）**：导入根目录 `pom.xml`（JDK 21 + Maven 3.9+），导入 `db/yami_shop.sql` 和 `db/jd_mall_extension.sql`，启动 `com.yami.shop.api.ApiApplication`（端口 `8086`）。
+2. **前端（Uni-APP / HBuilderX）**：进入 `front-end/mall4uni`，执行 `pnpm install && pnpm dev:h5`（或 `pnpm dev:mp-weixin`）。
