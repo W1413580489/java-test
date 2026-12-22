@@ -1,6 +1,19 @@
 <template>
   <view class="container">
     <view class="bg-sear">
+      <view
+        style="display:flex;align-items:center;justify-content:space-between;padding:12rpx 24rpx 4rpx;font-size:24rpx;color:#e4393c;font-weight:600;"
+      >
+        <view @tap="toShopMap">
+          📍 广州市番禺区 · 附近门店导航 ▾
+        </view>
+        <view
+          style="color:#666;font-weight:400;"
+          @tap="toAiChat"
+        >
+          🎧 智能客服
+        </view>
+      </view>
       <view class="scrolltop">
         <view
           class="section"
@@ -11,7 +24,7 @@
             class="search-img"
           />
           <text class="placeholder">
-            搜索
+            搜索商品或商铺
           </text>
         </view>
       </view>
@@ -83,50 +96,12 @@
         </view>
       </view>
 
-      <!-- 京东风格快捷功能入口：分布式商铺地图导航 & 图文语音智能客服 -->
+      <!-- 右下角悬浮智能客服球 -->
       <view
-        style="display:flex;gap:16rpx;padding:16rpx 24rpx;background:#fff;margin-top:12rpx;"
+        style="position:fixed;right:24rpx;bottom:140rpx;z-index:99;background:#e4393c;color:#fff;padding:14rpx 24rpx;border-radius:40rpx;font-size:24rpx;font-weight:700;box-shadow:0 8rpx 20rpx rgba(228,57,60,0.35);"
+        @tap="toAiChat"
       >
-        <view
-          style="flex:1;background:linear-gradient(135deg,#e4393c,#ff6b6b);color:#fff;padding:22rpx 20rpx;border-radius:16rpx;"
-          @tap="toShopMap"
-        >
-          <view style="font-size:28rpx;font-weight:700;">
-            分布式商铺 · 地图找店
-          </view>
-          <view style="font-size:22rpx;opacity:0.9;margin-top:6rpx;">
-            分类逛店 / GPS定位 / 一键导航
-          </view>
-        </view>
-        <view
-          style="flex:1;background:linear-gradient(135deg,#2b5876,#4e4376);color:#fff;padding:22rpx 20rpx;border-radius:16rpx;"
-          @tap="toAiChat"
-        >
-          <view style="font-size:28rpx;font-weight:700;">
-            图文语音 · 智能客服
-          </view>
-          <view style="font-size:22rpx;opacity:0.9;margin-top:6rpx;">
-            拍照识物 / 语音提问 / 即时问答
-          </view>
-        </view>
-      </view>
-      <view style="padding:0 24rpx 16rpx;background:#fff;">
-        <view
-          style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:18rpx 22rpx;border-radius:14rpx;display:flex;justify-content:space-between;align-items:center;"
-          @tap="toTicTacToe"
-        >
-          <view>
-            <view style="font-size:26rpx;font-weight:700;">
-              休闲小游戏 · 井字棋对战
-            </view>
-            <view style="font-size:20rpx;opacity:0.9;margin-top:4rpx;">
-              人机 Minimax 算法 / 双人同屏对战
-            </view>
-          </view>
-          <view style="background:rgba(255,255,255,0.22);padding:8rpx 20rpx;border-radius:24rpx;font-size:22rpx;font-weight:600;">
-            立即开局
-          </view>
-        </view>
+        🎧 智能客服
       </view>
 
       <!-- 消息播放 -->

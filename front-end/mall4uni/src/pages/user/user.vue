@@ -222,6 +222,36 @@
           </view>
           <view class="arrowhead" />
         </view>
+        <view
+          class="memu-item"
+          @tap="toShopMapPage"
+        >
+          <view class="i-name">
+            <image src="@/static/images/icon/myAddr.png" />
+            <text>附近分布式门店与地图导航</text>
+          </view>
+          <view class="arrowhead" />
+        </view>
+        <view
+          class="memu-item"
+          @tap="toAiChatPage"
+        >
+          <view class="i-name">
+            <image src="@/static/images/icon/promotion.png" />
+            <text>图文语音智能客服</text>
+          </view>
+          <view class="arrowhead" />
+        </view>
+        <view
+          class="memu-item"
+          @tap="toTicTacToePage"
+        >
+          <view class="i-name">
+            <image src="@/static/images/icon/getCoupon.png" />
+            <text>休闲小游戏 · 井字棋</text>
+          </view>
+          <view class="arrowhead" />
+        </view>
       </view>
       <!--end 列表项 -->
 
@@ -239,6 +269,15 @@
 </template>
 
 <script setup>
+const toShopMapPage = () => {
+  uni.navigateTo({ url: '/pages/shop-map/shop-map' })
+}
+const toAiChatPage = () => {
+  uni.navigateTo({ url: '/pages/ai-chat/ai-chat' })
+}
+const toTicTacToePage = () => {
+  uni.navigateTo({ url: '/pages/tic-tac-toe/tic-tac-toe' })
+}
 const picDomain = import.meta.env.VITE_APP_RESOURCES_URL
 
 const isAuthInfo = ref(false)
